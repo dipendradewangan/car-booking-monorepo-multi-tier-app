@@ -1,0 +1,24 @@
+{
+  "name": "web_application",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack web and mobile application",
+  "type": "module",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "check-types": "turbo run check-types"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.26.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.26.0",
+  "devDependencies": {
+    "turbo": "2.11.13"
+  }
+}
