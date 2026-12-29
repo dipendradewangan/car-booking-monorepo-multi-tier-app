@@ -33,10 +33,11 @@ export const pool = mysql.createPool({
     queueLimit: 0,
     charset: 'utf8mb4',
 
-    // Allow RSA public key retrieval only for
-    // local development over the loopback interface.
-    allowPublicKeyRetrieval: env.NODE_ENV === "development" && env.DB_HOST === "127.0.0.1"
-
+    // Allow RSA public key retrieval only for local development
+    // using the loopback address or the Docker Compose MySQL service.
+    allowPublicKeyRetrieval:
+        env.NODE_ENV === "development" &&
+        ["127.0.0.1", "mysql"].includes(env.DB_HOST),
 })
 
 
