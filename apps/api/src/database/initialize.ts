@@ -26,10 +26,14 @@ export async function initializeDatabase(): Promise<void> {
         port: env.DB_PORT,
         user: env.DB_USER,
         password: env.DB_PASSWORD,
-        allowPublicKeyRetrieval: env.NODE_ENV === "development" && env.DB_HOST === "127.0.0.1"
+        // Allow RSA public key retrieval only for local development
+        // using the loopback address or the Docker Compose MySQL service.
+        allowPublicKeyRetrieval:
+            env.NODE_ENV === "development" &&
+            ["127.0.0.1", "mysql"].includes(env.DB_HOST),
     })
 
-    try{
+    try {
         // Create the database only if it does not exist.
         // Existing databases and their data remain unchanged.
         await connection.query(
@@ -40,7 +44,7 @@ export async function initializeDatabase(): Promise<void> {
 
         console.log(`Database '${env.DB_NAME}' is ready`);
     }
-    finally{
+    finally {
         // Always close the temporary connection,
         // even if database creation fails.
         await connection.end();

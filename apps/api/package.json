@@ -5,6 +5,7 @@
   "main": "build/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "dev:docker": "DOTENV_CONFIG_PATH=.env.docker tsx watch src/server.ts",
     "build": "tsc",
     "start": "node build/server.js",
     "check-types": "tsc --noEmit"

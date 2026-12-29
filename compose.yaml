@@ -1,0 +1,123 @@
+
+# Define the Docker Compose project name.
+name: car-booking
+
+services:
+  # MySQL database service.
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+
+    # Read database credentials from environment variables.
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+
+    # Expose MySQL only to the local machine.
+    ports:
+      - "127.0.0.1:3307:3306"
+
+    # Preserve database data across container restarts.
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    # Check whether the MySQL server is responding.
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Redis caching service.
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+
+    # Enable append-only persistence.
+    command: ["redis-server", "--appendonly", "yes"]
+
+    # Expose Redis only to the local machine.
+    ports:
+      - "127.0.0.1:6380:6379"
+
+    # Preserve Redis data across container restarts.
+    volumes:
+      - redis_data:/data
+
+    # Check whether Redis is responding.
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Express.js backend API service.
+  api:
+    # Build the API image using the monorepo root context.
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+
+    # Assign a readable name and tag to the built image.
+    image: car-booking-api:local
+
+    # Restart the container automatically unless manually stopped.
+    restart: unless-stopped
+
+    # Configure the application for the local Docker environment.
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+
+      # Connect to MySQL through the internal Docker network.
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      DB_NAME: car_booking
+      DB_CONNECTION_LIMIT: 10
+
+      # Connect to Redis through the internal Docker network.
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+
+    # Expose the API only to the host machine.
+    ports:
+      - "127.0.0.1:4000:4000"
+
+    # Wait until the database and cache services are healthy.
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Next.js frontend web service.
+  web:
+    # Build the frontend image using the monorepo root context.
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+
+    image: car-booking-web:local
+    restart: unless-stopped
+
+    # Configure the production web server.
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+
+    # Expose the frontend only to the local machine.
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    # Start the API service before the frontend.
+    depends_on:
+      api:
+        condition: service_started
+
+# Define persistent storage volumes.
+volumes:
+  mysql_data:
+  redis_data:

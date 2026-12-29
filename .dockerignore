@@ -1,0 +1,32 @@
+# Exclude locally installed dependencies.
+**/node_modules
+
+# Exclude generated build files and caches.
+**/.turbo
+**/.next
+**/.next-dev
+**/build
+**/dist
+**/out
+
+# Exclude sensitive environment files.
+**/.env
+**/.env.*
+
+# Include environment templates for documentation.
+!**/.env.example
+!**/.env.docker.example
+
+# Exclude Git repository metadata.
+.git
+
+# Exclude Expo-generated files.
+**/.expo
+
+# Exclude test coverage and log files.
+**/coverage
+**/*.log
+
+# Exclude operating system-generated files.
+**/.DS_Store
+**/Thumbs.db
